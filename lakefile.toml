@@ -1,0 +1,22 @@
+name = "wave9_apex"
+version = "1.0.0"
+defaultTargets = ["Wave9Apex", "Challenge", "Solution", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Wave9Apex"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "VerifyAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you cite this work, please use the metadata below."
+type: software
+title: "Sharp Period-Six Lagrange Exclusions, Multi-Degree Cyclotomic Peeling and Repeated-Root Rankin Bounds, and a Sub-1.635 Weighted-Sampling Certificate for Erdős Problem #142"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos-142-period6-cyclotomic-rankin-and-m01-apex"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+keywords:
+  - "Erdos Problem 142"
+  - "Szemeredi theorem"
+  - "Rankin-Behrend bounds"
+  - "cyclotomic polynomials"
+  - "period-six exclusions"
+  - "weighted sampling"
+  - "Lean 4"

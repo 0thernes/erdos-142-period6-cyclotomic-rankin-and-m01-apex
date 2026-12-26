@@ -1,0 +1,67 @@
+'Wave9Apex.QRat.ln2_fp_enclosure_tight' does not depend on any axioms
+'Wave9Apex.QRat.log2_two_fp_exact' does not depend on any axioms
+'Wave9Apex.PeriodSixMod9.orbit12_third_diff_exact' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.b6r_shift3' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.b6r_period9' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.b6rNat_eq_b6rClosed_all_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.PeriodSixMod9.all_1458_mod9_orbits_pos' does not depend on any axioms
+'Wave9Apex.PeriodSixMod9.all_1458_mod9_orbits_neg' does not depend on any axioms
+'Wave9Apex.PeriodSixMod9.mod9_hits_bucket8_in_1_to_9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.PeriodSixMod9.lagrange_3pt_upper' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.lagrange_all9_L57' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.lagrange_all9_L60' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.reflection_duality_s_neg' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.PeriodSixMod9.measure_identities_and_strict_order' does not depend on any axioms
+'Wave9Apex.CyclotomicPeeling.altSum_telescoping' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.CyclotomicPeeling.universal_phi2_telescoping_peel' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.CyclotomicPeeling.phi3_adjacent_gap_ge_two' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.CyclotomicPeeling.universal_phi3_telescoping_peel' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.CyclotomicPeeling.cyclotomic_integrality_identity' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.CyclotomicPeeling.cyclotomic_product_identities' does not depend on any axioms
+'Wave9Apex.CyclotomicPeeling.central_binomial_l1_compression_verified' does not depend on any axioms
+'Wave9Apex.RankinRecords.obstruction_D4_period4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.RankinRecords.obstruction_D8_period5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.RankinRecords.obstruction_D16_period3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.RankinRecords.sturmian13_has_five_ones' does not depend on any axioms
+'Wave9Apex.RankinRecords.repeated_root_freq1_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.RankinRecords.krep_phi2_power' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.RankinRecords.phi4_step2_telescoping' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.RankinRecords.fejer2_telescoping_double' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.RankinRecords.landmark_k62_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k64_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k65_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k67_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k68_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k85_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k86_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k94_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k98_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k99_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k128_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k194_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k256_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k386_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k512_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k770_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.landmark_k1024_strict_win' does not depend on any axioms
+'Wave9Apex.RankinRecords.asymptotic_all_k_ge_1025_dominance' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.M01WeightedSampling.m01_exponent_breaches_0275' does not depend on any axioms
+'Wave9Apex.M01WeightedSampling.last_column_admissible_1635' does not depend on any axioms
+'Wave9Apex.M01WeightedSampling.col0_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.col1_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.col2_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.col3_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.col4_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.col5_grid_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.M01WeightedSampling.hinge_term_dominance' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.M01WeightedSampling.slope_allocation_elimination' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.Solution.challenge_mod9_surjectivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Wave9Apex.Solution.challenge_period6_measure_records' does not depend on any axioms
+'Wave9Apex.Solution.challenge_universal_phi2_telescoping_peel' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.Solution.challenge_universal_phi3_telescoping_peel' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.Solution.challenge_cyclotomic_integrality' depends on axioms: [propext, Quot.sound]
+'Wave9Apex.Solution.challenge_rankin_obstructions_and_asymptotic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Wave9Apex.Solution.challenge_m01_breach_0275' does not depend on any axioms
+'Wave9Apex.Solution.challenge_slope_allocation_elimination' depends on axioms: [propext, Quot.sound]

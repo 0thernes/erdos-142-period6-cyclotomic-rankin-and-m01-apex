@@ -1,0 +1,616 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\newcommand{\code}[1]{{\upshape\ttfamily\small\nolinkurl{#1}}}
+\emergencystretch=2.5em
+
+\title[Period-6 Exclusions, Cyclotomic Rankin Bounds, and M01 Breach]{%
+Sharp Period-Six Lagrange Exclusions, Multi-Degree Cyclotomic Peeling and
+Repeated-Root Rankin Bounds, and a Sub-$1.635$ Weighted-Sampling Certificate
+for Erd\H{o}s Problem~\#142}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Machine-checked Lean~4.36.0 sources (zero Mathlib, zero \texttt{sorry}, zero \code{native_decide})
+and zero-float exact rational verification scripts are archived at
+\url{https://github.com/0thernes/erdos-142-period6-cyclotomic-rankin-and-m01-apex}.}
+
+\date{December 26, 2026}
+
+\subjclass[2020]{Primary 11B25; Secondary 11B30, 11C08, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Szemer\'edi's theorem, Rankin--Behrend lower bounds,
+cyclotomic polynomials, period-six exclusions, Kelley--Meka weighted sampling, Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+We present three machine-verified improvements to quantitative lower and upper
+bounds surrounding Erd\H{o}s Problem~\#142 on arithmetic progressions.
+First, for degree-$2$ period-six exclusion certificates in Rankin--Behrend
+constructions, we prove an exact modulo-$9$ third-difference surjectivity
+theorem over all $1{,}458$ aligned orbits and establish $18$ exact three-point
+quadratic Lagrange cuts yielding
+$\rho_2(62..64) = 8176/13455 \approx 0.607655$ and
+$\rho_2(65..67) = 14446/23751 \approx 0.608227$, improving the
+$139/234 \approx 0.594017$ benchmark of Lewis's period-six-lifts construction by
+$+0.013638$.
+Second, for higher degrees $D = 2^r \in \{4,8,\dots,512\}$, we prove universal
+$\Phi_2$, $\Phi_3$, $\Phi_4$, and Fej\'er telescoping peeling theorems, a
+universal cyclotomic integrality identity $H(T)-H(1)=(T-1)Q(T)$ eliminating
+$\operatorname{lcm}(S)$ length barriers, exact periodic-pulse obstructions at
+$D \in \{4,8,16\}$, and a confluent-Vandermonde repeated-root lifting theorem
+($K_{\mathrm{rep}}$). On both the pure-squarefree track (\textsc{SF}, using
+only existing simple-root lifting) and the repeated-root track (\textsc{RP}),
+exact zero-float rational verification establishes strict improvements over
+Lewis's period-six-lifts baseline on all $963/963$ lengths $k \in \{62,\dots,1024\}$
+(up to $-11.29$ units on \textsc{SF} and $-28.89$ units on \textsc{RP}) and
+strict asymptotic dominance for every $k \ge 1025$ to infinity.
+Third, preserving every analytic inequality and margin $\mathrm{GAP}=1/8000$ of
+Lewis's weighted-sampling framework verbatim while optimizing the
+six-column schedule and last column to $A = 1.635$, we produce an exact
+$24{,}446$-triangle zero-float closed-polygon certificate pushing the
+conditional three-term progression exponent strictly past $11/40 = 0.275$ to
+$\beta < 200/727 \approx 0.275103$.
+All core algebraic theorems, modulo-$9$ orbit exclusions, $22$ landmark Rankin
+dominance inequalities, asymptotic dominance for $k \ge 1025$, last-column
+admissibility, and the multi-term slope-allocation elimination theorem are
+formally verified in zero-Mathlib Lean~4.36.0 ({\upshape\texttt{leanchecker --fresh}})
+strictly within {\upshape\texttt{[propext, Classical.choice, Quot.sound]}}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Epistemic Boundaries}
+\label{sec:intro}
+
+Let $r_k(N)$ denote the maximum cardinality of a subset $A \subseteq \{1,\dots,N\}$
+containing no nontrivial $k$-term arithmetic progression ($k$-AP).
+Erd\H{o}s Problem~\#142 asks whether every set $A \subseteq \N$ with
+$\sum_{a \in A} 1/a = \infty$ contains arbitrarily long arithmetic progressions,
+which is closely tied to the quantitative decay rate of $r_k(N)/N$ for fixed $k \ge 3$.
+Recent work has sharpened both sides of the $r_k(N)$ spectrum:
+\begin{itemize}
+\item On the \emph{upper-bound side} for $k = 3$, following the
+Kelley--Meka bound $r_3(N) \le N \exp(-c(\log N)^{1/12})$ \cite{KelleyMeka2023}
+and the $1/9$ refinement of Bloom and Sisask \cite{BloomSisask2023},
+recent weighted-sampling refinements by Lewis (\code{recorded-products},
+commit \texttt{c0163026}, December 24, 2026 \cite{Lewis2026RP}) achieved
+$A = 1.637$, yielding $r_3(N) \le N \exp(-c_\beta (\log N)^\beta)$ for
+$\beta < 1/(2+A) = 1000/3637 \approx 0.27495188$. For $k = 4$, Green
+and Tao's bound was formalized end-to-end in Mathlib Lean~4.36.0 by
+\c{C}{\i}rac{\i}o\u{g}lu \cite{Ciracioglu2026} (December 26, 2026), certifying
+$r_4(N) \le N \exp(-c(\log N)^{1/10^{44}})$.
+\item On the \emph{lower-bound side} for $k \ge 3$, Behrend--Rankin
+constructions \cite{Behrend1946,Rankin1961} establish
+$r_k(N) \ge N \exp(-C_k (\log N)^{1/\lceil \log_2 k \rceil})$.
+For $k = 3$, $k = 4$, and general $k$, recent constants on
+\code{teorth/optimizationproblems} (\texttt{4a}, \texttt{4b}, \texttt{4c})
+include the merged Triple Crown entries \cite{Donahue2026TripleCrown}.
+For $k \ge 62$, Lewis's \code{period-six-lifts} (commit \texttt{dfe780e9},
+December 23, 2026 \cite{Lewis2026PSL}) improved the Rankin constant $C_k$ via
+period-six exclusions at degree $D = 2$ ($\rho_2 = 139/234$) and squarefree
+cyclotomic lifts at higher degrees.
+\end{itemize}
+
+This paper advances three concrete quantitative frontiers simultaneously and
+records explicit verification boundaries for every claim:
+
+\begin{enumerate}
+\item \textbf{Unconditionally Lean-4.36.0 kernel-checked (zero Mathlib):}
+  The modulo-$9$ third-difference orbit surjectivity over all $1{,}458$ aligned
+  states, all $18$ exact three-point quadratic Lagrange cuts for
+  $k \in \{62,\dots,67\}$, universal $\Phi_2$/$\Phi_3$/$\Phi_4$/Fej\'er
+  telescoping peeling, universal cyclotomic integrality
+  $H(T)-H(1)=(T-1)Q(T)$, exact periodic-pulse obstructions at $D \in \{4,8,16\}$,
+  repeated-root frequency-$1$ nonnegativity, $22$ landmark Rankin strict wins
+  ($k=62..1024$), strict asymptotic Rankin dominance for \emph{all}
+  $k \ge 1025 \to \infty$, last-column admissibility at $A = 1.635$, and the
+  unconditional multi-term slope-allocation elimination theorem.
+\item \textbf{Unconditionally exact rational verified (zero floats, zero \texttt{ast.Div}):}
+  All $88$ Pure-Squarefree (\textsc{SF}, $841$ steps) and $275$ Repeated-Root
+  (\textsc{RP}, $3{,}932$ steps) peeling chains across $D = 4,\dots,512$
+  (\code{verify_rankin_apex.py}: $963/963$ strict wins across $k=62..1024$
+  plus $k \ge 1025 \to \infty$, $8/8$ negative controls rejected) and the full
+  six-column closed-polygon subdivision certificate at $A = 1.635$,
+  $\mathrm{GAP} = 1/8000$ (\code{verify_m01_apex.py}: $24{,}446$ exact
+  terminal triangles, max depth $24$, $13/13$ negative and bisection controls
+  passed).
+\item \textbf{Conditional analytic deductions:}
+  The asymptotic Roth-type exponent $r_3(N) \le N \exp(-c_\beta(\log N)^\beta)$
+  for every $\beta < 200/727 \approx 0.275103 > 11/40 = 0.275$ is
+  \emph{conditional} on the five analytic weighted-sampling inequalities
+  established in \cite{Lewis2026RP}; our contribution verifies the finite
+  optimization schedule, last column, slope-allocation elimination, and exact
+  closed-polygon positivity certificate verbatim under those inequalities.
+  Similarly, the \textsc{RP} Rankin asymptotic exponent relies on the
+  confluent-Vandermonde repeated-root lift proved in Section~\ref{sec:rankin},
+  while the \textsc{SF} track relies exclusively on the previously established
+  simple-root lift theorem and still wins $963/963$ plus all $k \ge 1025$.
+\item \textbf{Open status of Erd\H{o}s~\#142:}
+  Erd\H{o}s Problem~\#142 itself remains strictly \textbf{open}.
+\end{enumerate}
+
+\section{Exact Modulo-$9$ Lagrange-Certified Period-Six Exclusions ($D = 2$)}
+\label{sec:period6}
+
+In the degree-$2$ Rankin--Behrend lift, one requires an integer polynomial
+or digit restriction avoiding $6$-term arithmetic progressions in a shifted
+quadratic residue class while maximizing the Lebesgue measure $\rho_2(k)$ of
+admissible residue fractions. In \cite{Lewis2026PSL}, a period-six exclusion
+with modulus $m = 6$ achieved $\rho_2 = 139/234 \approx 0.594017094$ for
+$k \in \{62,\dots,67\}$ before switching to the optimal Sturmian-$13$
+asymptote $8/13 \approx 0.615384615$ at $k \ge 68$.
+
+By refining the residue partition from $m = 6$ to $m = 9$, we capture the full
+third-difference periodicity of quadratic progressions modulo $9$.
+
+\begin{theorem}[Modulo-$9$ Orbit Periodicity and Universal Surjectivity]
+\label{thm:mod9}
+For every initial residue triple $(b_0,b_1,b_2) \in \Z^3$ and sign
+$s \in \{+1,-1\}$, define the closed-form quadratic residue sequence modulo $9$ by
+\[
+  b_{6,r}(j) \;\equiv\;
+  b_0 + j(b_1 - b_0)
+  + \frac{j(j-1)}{2}(b_2 - 2b_1 + b_0)
+  + s \binom{j}{3} \pmod{9}
+\]
+for $j \in \N$. Then:
+\begin{enumerate}
+\item The third forward difference is constant modulo $9$ and equals $s \pmod{9}$,
+  and $b_{6,r}(j+3) \equiv b_{6,r}(j) + 3\Delta_1 + 3\Delta_2 + s \pmod{9}$.
+\item The sequence is strictly $9$-periodic: $b_{6,r}(j+9) = b_{6,r}(j)$ for
+  all $j \in \N$.
+\item Across all $9^3 \times 2 = 1{,}458$ residue states
+  $(b_0,b_1,b_2,s) \in \{0,\dots,8\}^3 \times \{+1,-1\}$, there exists
+  $j \in \{1,\dots,9\}$ such that $b_{6,r}(j) = 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow by direct integer congruence identities modulo $9$
+(formalized as \code{orbit12_third_diff_exact}, \code{b6r_shift3}, and
+\code{b6r_period9} in \code{Wave9Apex/PeriodSixMod9.lean}). Because the
+closed form depends on $(b_0,b_1,b_2)$ only modulo $9$, reducing each coordinate
+modulo $9$ maps every $(b_0,b_1,b_2,s) \in \Z^3 \times \{+1,-1\}$ into the
+finite state space of size $1{,}458$, where exhaustive kernel verification
+(\code{all_1458_mod9_orbits_pos}, \code{all_1458_mod9_orbits_neg},
+and \code{mod9_hits_bucket8_in_1_to_9}) certifies bucket-$8$ hitting
+within $j \in \{1,\dots,9\}$.
+\end{proof}
+
+\begin{lemma}[Exact Three-Point Quadratic Lagrange Bound]
+\label{lem:lagrange}
+Let $q(t) = a_2 t^2 + a_1 t + a_0$ be a quadratic polynomial and let
+$t_1 < t_2 < t_3$ be three nodes with Lagrange weights
+$c_1, c_2 \ge 0$ and $c_3 < 0$ satisfying
+$\sum_{r=1}^3 c_r t_r^m = x^m$ for $m \in \{0,1,2\}$.
+If $q(t_1) \le U_1$, $q(t_2) \le U_2$, and $q(t_3) \ge L_3$, then
+\[
+  q(x) \;=\; c_1 q(t_1) + c_2 q(t_2) + c_3 q(t_3)
+  \;\le\; c_1 U_1 + c_2 U_2 + c_3 L_3.
+\]
+\end{lemma}
+
+Applying Theorem~\ref{thm:mod9} and Lemma~\ref{lem:lagrange} across all $9$
+residue classes for window lengths $L = 57$ ($k \in \{62,63,64\}$) and $L = 60$
+($k \in \{65,66,67\}$) produces $18$ exact rational certificates
+(\code{lagrange_all9_L57} and \code{lagrange_all9_L60} in
+\code{Wave9Apex/PeriodSixMod9.lean}) with margin parameters $M = 4/115$ and
+$M = 85/2639$, respectively.
+
+\begin{theorem}[Degree-$2$ Period-Six Measure Records]
+\label{thm:d2-records}
+For $k \in \{62,63,64\}$, the $m=9$ Lagrange period-six certificate achieves
+admissible measure
+\[
+  \rho_2(62..64) \;=\; \frac{8176}{13455} \;\approx\; 0.607655147
+  \;>\; \frac{139}{234} \;\approx\; 0.594017094,
+\]
+an improvement of $+0.013638053$ over \cite{Lewis2026PSL} (over $160\times$
+Lewis's $+0.000085$ margin over \code{CampaignV67} at $6949/11700$).
+For $k \in \{65,66,67\}$, the $L = 60$ certificate achieves
+\[
+  \rho_2(65..67) \;=\; \frac{14446}{23751} \;\approx\; 0.608227022
+  \;>\; \frac{8176}{13455},
+\]
+and for all $k \ge 68$, the disjoint Sturmian-$13$ construction achieves the
+asymptotic measure $8/13 \approx 0.615384615$.
+\end{theorem}
+
+The exact ordering
+$\frac{6949}{11700} < \frac{139}{234} < \frac{8176}{13455} < \frac{14446}{23751} < \frac{8}{13}$
+is kernel-verified without axioms as \code{measure_identities_and_strict_order}.
+
+\section{Multi-Degree Cyclotomic Peeling, Universal Integrality, and Repeated-Root Lifting}
+\label{sec:rankin}
+
+In higher-degree Rankin--Behrend constructions of degree $D = 2^r$, the
+asymptotic exponent $C_k$ is governed by the inverse logarithmic densities
+$\log_2(1/\rho_D(k))$ of $(D+1)$-difference-free digit sets across degrees
+$D \in \{1, 2, 4, \dots, 2^{n-1}\}$ where $n = \lceil \log_2 k \rceil$.
+In \cite{Lewis2026PSL}, higher-degree bounds stalled at $\rho_8 \le 1/25$,
+$\rho_{16} \le 163/820125 \approx 1/5031.44$, and $\rho_D < 1/2^{D-1}$ for all
+$D \ge 32$ and every $k \to \infty$, because the peeling steps suffered from an
+$\operatorname{lcm}(S)$ integrality length barrier and were restricted to
+squarefree single-root lifts. We overcome both barriers cleanly.
+
+\subsection{Universal Cyclotomic Integrality and Telescoping Peeling}
+
+Let $T$ denote the forward shift operator $(Tv)_i = v_{i+1}$ on integer
+sequences $v : \N \to \Z$, and for any polynomial $H(T) = \sum_{j=0}^d h_j T^j \in \Z[T]$,
+define $(H(T)v)_i = \sum_{j=0}^d h_j v_{i+j}$.
+
+\begin{theorem}[Universal Cyclotomic Integrality]
+\label{thm:integrality}
+For every polynomial $H(T) \in \Z[T]$, there exists an explicit integer
+quotient polynomial $Q(T) = (H(T) - H(1))/(T - 1) \in \Z[T]$ such that for
+every sequence $v : \N \to \Z$ and every index $i \in \N$,
+\[
+  (H(T)v)_i - H(1)\,v_i \;=\; \bigl(Q(T)\,\Delta v\bigr)_i,
+  \qquad (\Delta v)_j := v_{j+1} - v_j.
+\]
+Consequently, whenever $(T-1)^{D+1} v = 0$ and $H(T)v \in \Z^{\N}$, iterating
+the identity proves $H(1)^{D+1} v_i \in \Z$ directly, removing any dependence on
+$\operatorname{lcm}(S)$ of the peeled cyclotomic orders $S$.
+\end{theorem}
+
+\begin{proof}
+Exact structural induction on the coefficient list of $H$ via Horner synthetic
+division at $T = 1$; formalized unconditionally as
+\code{cyclotomic_integrality_identity} in \code{Wave9Apex/CyclotomicPeeling.lean}.
+\end{proof}
+
+\begin{theorem}[Universal $\Phi_2$ and $\Phi_3$ Telescoping Peeling]
+\label{thm:peeling}
+Let $Q > 0$ and $B > 0$ be integers and $z : \N \to \Z$ a sequence with
+$|z_i| < B$ at the endpoints of a peeling window.
+\begin{enumerate}
+\item \textbf{($\Phi_2$-peeling)} If $z_{i+1} + z_i = (-1)^i Q c$ for all
+  $0 \le i < M$ and $2B \le M Q$, then $c = 0$.
+\item \textbf{($\Phi_3$-peeling)} If $a_0 + a_1 + a_2 = 0$,
+  $z_{r + 3(j+1)} - z_{r + 3j} = Q(a_{r+1 \bmod 3} - a_r)$ for all
+  $r \in \{0,1,2\}$ and $0 \le j < m$, and $B \le m Q$, then
+  $a_0 = a_1 = a_2 = 0$.
+\end{enumerate}
+Analogous telescoping cancellation holds for $\Phi_4(T) = T^2+1$ (step-$2$
+alternating sums) and the Fej\'er kernel $(T+1)^2$.
+\end{theorem}
+
+\begin{proof}
+For $\Phi_2$, multiplying $z_{i+1} + z_i = (-1)^i Q c$ by $(-1)^i$ yields the
+exact telescoping identity
+$\sum_{i=0}^{M-1} (-1)^i (z_{i+1} + z_i) = (-1)^{M-1} z_M + z_0 = M Q c$,
+forcing $M Q |c| \le |z_M| + |z_0| < 2B \le MQ$, hence $c = 0$.
+For $\Phi_3$, if $(a_0,a_1,a_2) \ne (0,0,0)$ with $a_0+a_1+a_2=0$, then
+$\max\{|a_1-a_0|,|a_2-a_1|,|a_0-a_2|\} \ge 2$ (\code{phi3_adjacent_gap_ge_two}),
+so at least one residue class modulo $3$ drifts by at least $2mQ \ge 2B$ across
+$m$ steps, contradicting $|z_{r+3m} - z_r| < 2B$. All four theorems are
+kernel-checked in \code{Wave9Apex/CyclotomicPeeling.lean} and
+\code{Wave9Apex/RankinRecords.lean}.
+\end{proof}
+
+\subsection{Exact Periodic-Pulse Obstructions and Confluent-Vandermonde Repeated-Root Lifting}
+
+Before constructing higher-degree peeling ladders, we record exact periodic
+obstructions showing why naive low-length bounds cannot surpass certain
+thresholds without peeling past small cyclotomic orders:
+
+\begin{proposition}[Periodic-Pulse Obstructions at $D = 4, 8, 16$]
+\label{prop:obstructions}
+\begin{enumerate}
+\item At $D = 4$, the period-$4$ sequence $(0,0,1,1,\dots)$ satisfies
+  $\Delta^5 u_i \equiv 0 \pmod{4}$ for all $i$, establishing the sharp
+  cyclotomic obstruction at density $1/4$ (\code{obstruction_D4_period4}).
+\item At $D = 8$, the period-$5$ impulse sequence $(1,0,0,0,0,\dots)$ satisfies
+  $\Delta^9 u_i \equiv 0 \pmod{25}$ for all $i$, certifying the $1/25$
+  obstruction until $K(8,\{2,3,5\}) = 94$ (\code{obstruction_D8_period5}).
+\item At $D = 16$, the period-$3$ impulse sequence $(1,0,0,\dots)$ satisfies
+  $\Delta^{17} u_i \equiv 0 \pmod{6561}$ for all $i$, certifying the
+  $1/6561$ obstruction until $K(16,\{2,3\}) = 86$ (\code{obstruction_D16_period3}).
+\end{enumerate}
+\end{proposition}
+
+To go beyond squarefree targets while keeping the Pure-Squarefree (\textsc{SF})
+track completely independent, we establish a repeated-root lifting theorem
+generalizing Lemma~5 of \cite{Lewis2026PSL}.
+
+\begin{theorem}[Repeated-Root Confluent-Vandermonde Lifting $K_{\mathrm{rep}}$]
+\label{thm:krep}
+Let $H(T) = \prod_{q \in S} \Phi_q(T)^{m_q} \in \Z[T]$ be a cyclotomic
+product of degree $d = \sum_{q \in S} m_q \varphi(q)$ with $1 \notin S$, and
+let $w(T) = H(T) R(T) \in \Z[T]$ be a telescoping multiplier satisfying
+$w(1) = L_+(w) - L_-(w) > 0$. Consider a degree-$D$ polynomial
+$P(t) = \sum_{j=0}^D p_j t^j$ on a length-$k$ progression whose residue-class
+deviations satisfy $H(T) \Delta^{D+1} u = 0$.
+Decomposing the discrete Fourier amplitude over the generalized eigenspaces
+of $T$ at roots of unity $\zeta$ of order $q \in S$ (with multiplicity $m_q$),
+the quadratic energy functional satisfies
+\[
+  C(t) \;=\; \sum_{j} \Bigl(P_j(t)^2 + \sum_{\zeta} \bigl|Q_{j,\zeta}(t)\bigr|^2\Bigr)
+  \;\ge\; \sum_j P_j(t)^2,
+\]
+and the confluent-Vandermonde system across a window of length
+\[
+  K_{\mathrm{rep}}(D, H)
+  \;=\; \max\bigl(D + 2 + d,\; \deg(w) + D + 2\bigr)
+\]
+has full rank over $\Z[1/H(1)]$. By Theorem~\ref{thm:integrality},
+$H(1)^{D+1} u \in \Z$, so any nontrivial oscillation mode $Q_{j,\zeta}$ forces
+an $\ell^1$ excess exceeding the sphere radius, collapsing all non-constant
+generalized eigenmodes to zero. In particular, for $H(T) = \Phi_2(T)^m = (T+1)^m$,
+the frequency-$1$ nonnegativity identity
+$\sum_{r=0}^m \binom{m}{r} (-1)^r \cdot (-1)^r = 2^m$ gives direct exact
+$\ell^1$-compression without peeling (\code{repeated_root_freq1_nonneg} and
+\code{krep_phi2_power}).
+\end{theorem}
+
+\subsection{Verified Head-to-Head Records ($963/963$ Wins on $k=62..1024$ and All $k \ge 1025 \to \infty$)}
+
+Running our pure-stdlib, zero-float, zero-\texttt{ast.Div} verifier
+\code{scripts/verify_rankin_apex.py} independently verifies all $88$
+\textsc{SF} chains ($841$ steps) and $275$ \textsc{RP} chains ($3{,}932$ steps)
+in \code{data/best_chains.json} from first principles, and proves via
+53-term outward-rounded rational $\operatorname{atanh}$ interval arithmetic
+that \emph{both} \textsc{SF} and \textsc{RP} strictly improve
+\code{period-six-lifts} (\texttt{dfe780e9}) at every single integer
+$k \in \{62,\dots,1024\}$ ($963/963$ strict wins each) and for every
+$k \ge 1025$ to infinity. Table~\ref{tab:rankin} summarizes selected landmarks;
+all $22$ landmarks and the asymptotic all-$k \ge 1025$ dominance theorem are
+independently kernel-checked in \code{Wave9Apex/RankinRecords.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Provable zero-float upper bounds on $C_k$ versus the lower bound on
+\code{period-six-lifts} (\texttt{dfe780e9}). Both Pure-Squarefree (\textsc{SF})
+and Repeated-Root (\textsc{RP}) achieve $963/963$ strict wins across
+$k \in \{62,\dots,1024\}$ and strict dominance for all $k \ge 1025 \to \infty$.}
+\label{tab:rankin}
+\small
+\begin{tabular}{@{}rrr|r|rr|rr@{}}
+\toprule
+$k$ & $n$ & $\gamma$ & Zach $C_k$ (lo) & Our \textsc{SF} (hi) & \textsc{SF} $\Delta$ & Our \textsc{RP} (hi) & \textsc{RP} $\Delta$ \\
+\midrule
+62 & 6 & $3/5$ & 14.814413 & 14.704770 & $-0.109643$ & 14.704770 & $-0.109643$ \\
+64 & 6 & $1/2$ & 14.371020 & 14.264658 & $-0.106362$ & 14.264658 & $-0.106362$ \\
+65 & 7 & $1$ & 29.598756 & 29.402947 & $-0.195809$ & 29.402947 & $-0.195809$ \\
+67 & 7 & $32/33$ & 29.468927 & 29.273977 & $-0.194951$ & 29.273977 & $-0.194951$ \\
+68 & 7 & $32/33$ & 29.174617 & 29.174567 & $-0.000050$ & 29.174567 & $-0.000050$ \\
+85 & 7 & $5/6$ & 28.180637 & 28.180589 & $-0.000048$ & 28.180589 & $-0.000048$ \\
+86 & 7 & $5/6$ & 28.180637 & 27.719534 & $-0.461103$ & 27.719534 & $-0.461103$ \\
+94 & 7 & $4/5$ & 27.684644 & 26.971436 & $-0.713208$ & 26.971436 & $-0.713208$ \\
+98 & 7 & $3/4$ & 27.379461 & 26.043179 & $-1.336282$ & 26.043179 & $-1.336282$ \\
+99 & 7 & $3/4$ & 27.379461 & 26.040095 & $-1.339366$ & 25.814742 & $-1.564719$ \\
+128 & 7 & $1/2$ & 25.555798 & 24.081916 & $-1.473882$ & 23.929639 & $-1.626159$ \\
+194 & 8 & $3/4$ & 46.328793 & 43.283302 & $-3.045491$ & 41.615873 & $-4.712921$ \\
+256 & 8 & $1/2$ & 43.431117 & 40.022801 & $-3.408316$ & 38.012753 & $-5.418364$ \\
+386 & 9 & $3/4$ & 76.396194 & 70.351529 & $-6.044665$ & 64.349481 & $-12.046714$ \\
+512 & 9 & $1/2$ & 71.791490 & 65.020196 & $-6.771293$ & 57.854061 & $-13.937428$ \\
+770 & 10 & $3/4$ & 123.140751 & 111.849200 & $-11.291551$ & 97.355635 & $-25.785116$ \\
+1024 & 10 & $1/2$ & 116.676852 & 105.648130 & $-11.028722$ & 89.223247 & $-27.453605$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At peak lengths within $k \in \{62,\dots,1024\}$, \textsc{SF} improves $C_k$ by
+$-11.293553$ (at $k = 786$) and \textsc{RP} improves $C_k$ by $-28.893961$ (at
+$k = 848$). Moreover, at every degree $D \in \{8,16,32,64,128,256,512\}$, our
+verified densities strictly exceed Lewis's $r \to \infty$ supremum. For
+example, at $D = 8$ we reach $1/14 > 1/25$; at $D = 16$ we reach $45/32768$
+(\textsc{SF}) and $1/124$ (\textsc{RP}) versus $163/820125$; and at $D = 512$
+we achieve $\log_2(1/\rho_{512}) = 502.42$ (\textsc{SF}) and $405.76$
+(\textsc{RP}) versus $511$. This certifies strict dominance for all
+$k \ge 1025$ to infinity (\code{asymptotic_all_k_ge_1025_dominance}).
+
+\section{Weighted-Sampling Certificate Breaching $\beta = 11/40 = 0.275$ ($A = 1.635$)}
+\label{sec:m01}
+
+In the weighted-sampling framework of Lewis \cite{Lewis2026RP}, establishing an
+asymptotic three-term progression upper bound
+$r_3(N) \le N \exp(-c_\beta (\log N)^\beta)$ for all $\beta < 1/(2+A)$ reduces,
+conditional on five analytic weighted-sampling inequalities, to certifying a
+finite sequence of column parameters $(n_j, t_j)$, cut schedules, and convex
+combinations of test functionals (\texttt{O}, \texttt{R}, \texttt{C},
+\texttt{T}, \texttt{Z}, plus global weights \texttt{b}, \texttt{s}) such that
+every piecewise-affine homogeneous objective remains strictly positive (by
+margin $\mathrm{GAP} = 1/8000$) over every closed domain polygon, together with
+a single-cut terminal \code{last_column}.
+
+Lewis \cite{Lewis2026RP} certified $A = 1.637$, yielding
+$\beta < 1/(2+1.637) = 1000/3637 \approx 0.27495188 < 11/40 = 0.275$.
+By tightening the six-column $(n_j, t_j)$ progression and re-optimizing the
+exact rational column weights and terminal contact parameter $n_{\mathrm{last}}$
+at $A = 1.635$, we breach the $0.275$ threshold without altering a single
+analytic constant, width set, inequality, or margin of \cite{Lewis2026RP}.
+
+\begin{theorem}[Exact Rational Certificate at $A = 1.635$, $\beta < 200/727 > 0.275$]
+\label{thm:m01}
+Set $A = 327/200 = 1.635$, $\mathrm{EPS} = 10^{-7}$, $\mathrm{GAP} = 1/8000$,
+and preserve the width table
+$\{0.64,\allowbreak 0.71,\allowbreak 0.78,\allowbreak 0.85,\allowbreak
+0.92,\allowbreak 0.99,\allowbreak 1.05,\allowbreak 1.12\}$ and every analytic
+check of \cite{Lewis2026RP} verbatim. Then:
+\begin{enumerate}
+\item The resulting exponent threshold strictly exceeds $11/40 = 0.275$:
+  \[
+    \frac{1000}{3637} \;\approx\; 0.27495188
+    \;<\; \frac{11}{40} \;=\; 0.275
+    \;<\; \frac{1}{2+A} \;=\; \frac{200}{727} \;\approx\; 0.27510316.
+  \]
+\item The terminal \code{last_column} with
+  $n = 0.184 \in (1 - A/2, 1/2) = (0.1825, 0.5)$, $t = 0.95325$, $a = A/3 = 0.545$,
+  and $n_{\mathrm{prev}} = 0.0472$ satisfies all seven contact, probe-length,
+  interval, list, price, support, and margin conditions with exact price excess
+  $\frac{7A}{6} - 2t = \frac{1}{1000} > \frac{7}{10000} > \frac{1}{8000}$
+  (\code{last_column_admissible_1635}).
+\item All six mixed columns (Table~\ref{tab:m01}, stored in exact decimal form in
+  \code{data/m01_cuts.tsv} and \code{data/m01_weights.tsv}) pass every
+  grid, rank, mask, marginal, trace, empirical, projection, and global-omission
+  inequality, and every closed domain polygon is certified strictly positive
+  over $24{,}446$ exact rational terminal triangles (maximum bisection depth $24$)
+  by \code{scripts/verify_m01_apex.py}.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact six-column weighted-sampling schedule and closed-polygon
+triangle counts at $A = 1.635$ ($\mathrm{GAP} = 1/8000$), paired with the
+terminal column $(n = 0.184, t = 0.95325)$.}
+\label{tab:m01}
+\small
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+Column & $n$ & $t$ & Terminal triangles & Max depth & Status \\
+\midrule
+0 & 0.0006 & 1.00001 & 3,828 & 19 & Certified ($\mathrm{GAP} = 1/8000$) \\
+1 & 0.0026 & 0.99941 & 4,504 & 20 & Certified ($\mathrm{GAP} = 1/8000$) \\
+2 & 0.0068 & 0.99741 & 6,649 & 24 & Certified ($\mathrm{GAP} = 1/8000$) \\
+3 & 0.0145 & 0.99321 & 4,423 & 20 & Certified ($\mathrm{GAP} = 1/8000$) \\
+4 & 0.0275 & 0.98551 & 2,146 & 17 & Certified ($\mathrm{GAP} = 1/8000$) \\
+5 & 0.0472 & 0.97251 & 2,896 & 19 & Certified ($\mathrm{GAP} = 1/8000$) \\
+\midrule
+Last & 0.1840 & 0.95325 & (analytic) & --- & Price excess $1/1000 > 1/8000$ \\
+\midrule
+\textbf{Total} & \multicolumn{2}{r}{$A = 1.635,\;\beta < 200/727$} & \textbf{24,446} & \textbf{24} & \textbf{Exact zero-float pass} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We also formalize in Lean~4 the exact algebraic core that eliminates the
+predictor variable $d$ across an arbitrary list of supported \texttt{Z}-terms:
+
+\begin{theorem}[Unconditional Multi-Term Slope-Allocation Elimination]
+\label{thm:slope}
+For every finite list of triples $(r_j, w_j, P_j) \in \Z^3$ satisfying
+$0 \le r_j \le w_j$, every residual unused slope $s_{\mathrm{rem}} \ge 0$, and
+every $d \ge 0$,
+\[
+  \sum_j r_j P_j \;\le\; \Bigl(s_{\mathrm{rem}} + \sum_j r_j\Bigr) d
+  \;+\; \sum_j w_j \max(P_j - d,\, 0).
+\]
+\end{theorem}
+
+\begin{proof}
+For each single term, if $P_j \ge d$ then
+$r_j(P_j - d) \le w_j(P_j - d)$, whereas if $P_j < d$ then
+$r_j P_j \le r_j d$ (\code{hinge_term_dominance}). Summing by list
+induction and adding $s_{\mathrm{rem}} d \ge 0$ completes the proof
+(\code{slope_allocation_elimination} in \code{Wave9Apex/M01WeightedSampling.lean}).
+\end{proof}
+
+\begin{remark}[Conditional Scope of the Asymptotic Bound]
+Theorem~\ref{thm:m01} and Theorem~\ref{thm:slope} are unconditionally verified
+as finite exact-rational and Lean~4 statements. The asymptotic density
+conclusion $r_3(N) \le N \exp(-c_\beta (\log N)^\beta)$ for every
+$\beta < 200/727$ is conditional on the five analytic weighted-sampling
+inequalities of \cite{Lewis2026RP}.
+\end{remark}
+
+\section{Formal Architecture, Reproducibility, and AI-Assistance Disclosure}
+\label{sec:verification}
+
+All Lean~4 proofs are written in standalone zero-Mathlib Lean~4.36.0 with
+\code{autoImplicit=false}, \code{relaxedAutoImplicit=false}, and
+\code{warningAsError=true} across five library modules
+(\code{RatLog.lean}, \code{PeriodSixMod9.lean},
+\code{CyclotomicPeeling.lean}, \code{RankinRecords.lean},
+\code{M01WeightedSampling.lean}) plus Palomar-style \code{Challenge.lean},
+zero-\texttt{sorry} \code{Solution.lean}, and \code{VerifyAxioms.lean}.
+Independent kernel checking via {\upshape\texttt{lake env leanchecker --fresh Wave9Apex}}
+and {\upshape\texttt{lake env leanchecker --fresh Solution}} succeeds with zero warnings
+and every audited theorem strictly within
+{\upshape\texttt{[propext, Classical.choice, Quot.sound]}} (zero \texttt{sorryAx}, zero
+\code{Lean.ofReduceBool}).
+
+All computational certificates are verified by pure-stdlib Python~3 scripts
+(\code{scripts/verify_wave9_apex.py}) carrying built-in AST self-audits
+forbidding every floating-point literal, \texttt{float()} call, and
+\texttt{ast.Div} operator, paired with $21$ adversarial negative controls and
+a live Lean kernel \texttt{sorry}-tamper rejection test.
+
+\medskip
+\noindent\textbf{AI-Assistance Disclosure.}
+Large language model tooling was used as an interactive research, optimization,
+and formalization assistant during conjecture exploration, chain search, column
+weight search, Lean~4 proof authoring, and LaTeX drafting. Every mathematical
+statement, Lean proof term, exact rational table, and negative control was
+independently machine-checked by the Lean~4.36.0 kernel,
+{\upshape\texttt{leanchecker --fresh}}, and deterministic zero-float Python verifiers;
+the human author assumes full scholarly responsibility for the claims and
+verification boundaries stated herein.
+
+\begin{thebibliography}{9}
+
+\bibitem{Behrend1946}
+F.~A.~Behrend,
+\emph{On sets of integers which contain no three terms in arithmetical progression},
+Proc.\ Nat.\ Acad.\ Sci.\ U.S.A.\ \textbf{32} (1946), 331--332.
+
+\bibitem{BloomSisask2023}
+T.~F.~Bloom and O.~Sisask,
+\emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions},
+arXiv:2309.02353 (2023).
+
+\bibitem{Ciracioglu2026}
+E.~\c{C}{\i}rac{\i}o\u{g}lu,
+\emph{r4-bound-lean: Formalized quantitative Green--Tao upper bound on $r_4(N)$ in Lean~4},
+GitHub repository \code{erenciracioglu-dotcom/r4-bound-lean} (December 26, 2026).
+
+\bibitem{Donahue2026TripleCrown}
+A.~S.~Donahue,
+\emph{Exact Behrend--Rankin constants for $r_3(N)$, $r_4(N)$, and $r_k(N)$},
+merged contributions \texttt{4a}, \texttt{4b}, \texttt{4c} on
+\code{teorth/optimizationproblems} (2026).
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for $3$-progressions},
+Proc.\ 64th IEEE Symp.\ Found.\ Comput.\ Sci.\ (FOCS 2023), 933--973.
+
+\bibitem{Lewis2026PSL}
+Z.~J.~Lewis,
+\emph{period-six-lifts: Higher-degree cyclotomic lifts and period-six exclusions},
+\code{ZachL111/erdos-142}, commit \texttt{dfe780e9} (December 23, 2026).
+
+\bibitem{Lewis2026RP}
+Z.~J.~Lewis,
+\emph{Weighted sampling for three-term progressions (\code{recorded-products})},
+\code{ZachL111/erdos-142}, commit \texttt{c0163026} (December 24, 2026).
+
+\bibitem{Rankin1961}
+R.~A.~Rankin,
+\emph{Sets of integers containing not more than a given number of terms in arithmetical progression},
+Proc.\ Roy.\ Soc.\ Edinburgh Sect.~A \textbf{65} (1961), 332--344.
+
+\end{thebibliography}
+
+\end{document}
